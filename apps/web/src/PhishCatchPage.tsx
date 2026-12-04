@@ -6,6 +6,7 @@ import { formatDate } from './format';
 import type { PhishScan, PhishStatus, TrainingExport, User, VerifiedLabel } from './types';
 
 const API = '/api/v1/phishcatch';
+const featureVersions = ['phishcatch-v2', 'phishcatch-v1'] as const;
 const labels = { clean: 'Temiz', malicious: 'Zararlı', uncertain: 'Kararsız', unknown: 'Belirsiz' };
 const statuses = { pending: 'Bekliyor', complete: 'Tamamlandı', partial: 'Eksik analiz', failed: 'Analiz başarısız' };
 const layerStatuses = { completed: 'Tamamlandı', unavailable: 'Kullanılamıyor', failed: 'Başarısız', skipped: 'Atlandı' };
@@ -59,10 +60,14 @@ export default function PhishCatchPage({ user, users = [] }: { user: User; users
   async function exportTraining() {
     setBusy(true); setActionError(null);
     try {
-      const result = await apiRequest<TrainingExport>(`${API}/training-export`);
-      const contents = { feature_version: result.feature_version, samples: result.samples.map(({ label, features }) => ({ label, features })) };
-      const link = document.createElement('a'); const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(contents, null, 2)], { type: 'application/json' }));
-      link.href = objectUrl; link.download = 'allsafe-phishcatch-training.json'; link.click(); window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      // One file per feature version: v1 and v2 columns must never be mixed in one training set.
+      const results = await Promise.all(featureVersions.map((version) => apiRequest<TrainingExport>(`${API}/training-export?feature_version=${version}`)));
+      const nonEmpty = results.filter((result) => result.samples.length > 0);
+      for (const result of nonEmpty.length ? nonEmpty : results.slice(0, 1)) {
+        const contents = { feature_version: result.feature_version, samples: result.samples.map(({ label, features }) => ({ label, features })) };
+        const link = document.createElement('a'); const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(contents, null, 2)], { type: 'application/json' }));
+        link.href = objectUrl; link.download = `allsafe-phishcatch-training-${result.feature_version}.json`; link.click(); window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      }
     } catch (error) { setActionError(message(error)); } finally { setBusy(false); }
   }
   const known = scans !== null && !listError;

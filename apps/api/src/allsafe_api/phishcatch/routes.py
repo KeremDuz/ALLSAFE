@@ -1,6 +1,6 @@
 """Central scan history and independent, explicitly authorized training decisions."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import delete, select, update
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from allsafe_api.database import get_session
 from allsafe_api.models import AuditEvent, new_id, utc_now
 from allsafe_api.phishcatch.client import ConnectorFailure, PhishCatchClient
-from allsafe_api.phishcatch.features import safe_features
+from allsafe_api.phishcatch.features import FEATURE_VERSIONS, safe_features
 from allsafe_api.phishcatch.models import PhishReview, PhishScan, TrainingApproval
 from allsafe_api.phishcatch.schemas import ReviewRequest, ScanRequest, ScanResponse, display_url
 from allsafe_api.schemas import as_utc
@@ -144,7 +144,7 @@ def submit_scan(
         )
         status = upstream_status
         analysis["scan_status"] = status
-        features = safe_features(result.features)
+        features = safe_features(result.features, result.feature_version)
         observation_id, feature_version, error_code = (
             result.analysis.observation_id,
             result.feature_version,
@@ -251,7 +251,7 @@ def approve_training(scan_id: str, actor: CurrentActor, database: Database) -> S
             review is None
             or review.label == "uncertain"
             or not scan.features
-            or scan.feature_version != "phishcatch-v1"
+            or scan.feature_version not in FEATURE_VERSIONS
         ):
             raise HTTPException(
                 status_code=409,
@@ -307,16 +307,21 @@ def export_training(
     database: Database,
     response: Response,
     limit: Annotated[int, Query(ge=1, le=500)] = 500,
+    feature_version: Annotated[
+        Literal["phishcatch-v1", "phishcatch-v2"], Query()
+    ] = "phishcatch-v1",
 ) -> dict[str, Any]:
     human(actor, "training:approve")
+    # One export holds one feature version; v1 and v2 columns must not be mixed.
     approvals = database.scalars(
         select(TrainingApproval)
+        .where(TrainingApproval.feature_version == feature_version)
         .order_by(TrainingApproval.created_at, TrainingApproval.scan_id)
         .limit(limit)
     ).all()
     response.headers["Cache-Control"] = "no-store"
     return {
-        "feature_version": "phishcatch-v1",
+        "feature_version": feature_version,
         "samples": [
             {"label": approval.label, "features": approval.features} for approval in approvals
         ],
