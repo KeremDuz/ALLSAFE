@@ -40,3 +40,5 @@ Bu komuttaki env dosyası yolunu mevcut kurulumdaki dosyayla eşleştirin. Kamu 
 Başlangıç hedefi 1.000 phishing ve 3.000 zor temiz örnektir. Etiketler iki bağımsız inceleme veya bağımsız kaynak ve insan incelemesiyle doğrulanır. Banka/kargo/e-Devlet taklitleri yanında gerçek ödeme ve SSO örnekleri bulunur. Ham HTML ve URL manifestleri özel laboratuvarda Git dışında tutulur; çalışanlardan gelen özel/tokenlı bağlantılar gelişigüzel toplanmaz.
 
 Araç schema, freeze, run ve compare komutlarını içerir. Gerçek örnekler henüz toplanmış değildir. Eksik orijinal eğitim provenansı raporda açık kalır. Belirsiz sonuçlar başarılı phishing tespiti sayılmaz; replay süreleri canlı ağ gecikmesi değildir. Model eğitimi ve yayını veri kabulünden sonra ayrı işlerdir.
+
+Kamu verisinin temizlenmesi, alan adına göre bölünmesi, v2 öznitelikleri, marka taklidi katmanı ve aday model karşılaştırması [ADR 0014](decisions/0014-phishcatch-v2-models.md) içindedir. Aday modeller yayına alınmamıştır; yayına alma ayrı ve onaylı bir işlemdir.

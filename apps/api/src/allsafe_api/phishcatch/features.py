@@ -1,8 +1,8 @@
-"""Allowlisted numeric PhishCatch v1 features; excludes URLs and human identity."""
+"""Allowlisted numeric PhishCatch features per feature version; excludes URLs and human identity."""
 
 import math
 
-ALLOWED_FEATURES = frozenset(
+V1_FEATURES = frozenset(
     {
         "html.AbnormalExtFormActionR",
         "html.AbnormalFormAction",
@@ -116,9 +116,123 @@ ALLOWED_FEATURES = frozenset(
 )
 
 
-def safe_features(values: dict[str, float]) -> dict[str, float]:
+# v2: URL features are scheme/www-insensitive with brand and hosting flags; HTML
+# features are content-only (no URL-derived columns). Same names can differ from v1,
+# so samples of different versions are never mixed in one training set.
+V2_FEATURES = frozenset(
+    {
+        "url.BodyLength",
+        "url.HostnameLength",
+        "url.PathLength",
+        "url.QueryLength",
+        "url.FragmentLength",
+        "url.FirstDirLength",
+        "url.NumDots",
+        "url.SubdomainLevel",
+        "url.PathLevel",
+        "url.NumDash",
+        "url.NumDashInHostname",
+        "url.NumDashInDomainLabel",
+        "url.AtSymbol",
+        "url.TildeSymbol",
+        "url.NumUnderscore",
+        "url.NumPercent",
+        "url.NumQueryComponents",
+        "url.NumEquals",
+        "url.NumDigitsHost",
+        "url.NumDigitsPath",
+        "url.DigitRatio",
+        "url.IpAddress",
+        "url.HasPort",
+        "url.IsShortened",
+        "url.IsHostingPlatform",
+        "url.SuspiciousTld",
+        "url.TldLength",
+        "url.DomainLabelLength",
+        "url.DomainLabelEntropy",
+        "url.DomainLabelVowelRatio",
+        "url.LongestHostToken",
+        "url.LongestPathToken",
+        "url.PathEntropy",
+        "url.NumSensitiveWords",
+        "url.SensitiveWordInHost",
+        "url.BrandInDomainLabel",
+        "url.BrandInSubdomain",
+        "url.BrandInPath",
+        "url.OfficialBrandDomain",
+        "url.Punycode",
+        "url.HttpsInHostname",
+        "url.DoubleSlashInPath",
+        "url.ScriptExtension",
+        "url.EmbeddedUrl",
+        "html.PctExtHyperlinks",
+        "html.PctExtResourceUrls",
+        "html.ExtFavicon",
+        "html.InsecureForms",
+        "html.RelativeFormAction",
+        "html.ExtFormAction",
+        "html.AbnormalFormAction",
+        "html.PctNullSelfRedirectHyperlinks",
+        "html.FrequentDomainNameMismatch",
+        "html.FakeLinkInStatusBar",
+        "html.RightClickDisabled",
+        "html.PopUpWindow",
+        "html.SubmitInfoToEmail",
+        "html.IframeOrFrame",
+        "html.MissingTitle",
+        "html.ImagesOnlyInForm",
+        "html.PctExtResourceUrlsRT",
+        "html.AbnormalExtFormActionR",
+        "html.ExtMetaScriptLinkRT",
+        "html.PctExtNullSelfRedirectHyperlinksRT",
+        "html.HtmlLength",
+        "html.TextLength",
+        "html.TitleLength",
+        "html.FormCount",
+        "html.InputCount",
+        "html.PasswordInputCount",
+        "html.SensitiveInputCount",
+        "html.HiddenInputCount",
+        "html.FileInputCount",
+        "html.ButtonCount",
+        "html.ExternalFormActionCount",
+        "html.AbnormalFormActionCount",
+        "html.ScriptCount",
+        "html.InlineScriptCount",
+        "html.ExternalScriptCount",
+        "html.IframeCount",
+        "html.HiddenIframeCount",
+        "html.MetaRefreshCount",
+        "html.LinkCount",
+        "html.ExternalLinkCount",
+        "html.NullSelfRedirectLinkCount",
+        "html.ResourceCount",
+        "html.ExternalResourceCount",
+        "html.ImageCount",
+        "html.LoginKeywordCount",
+        "html.BrandKeywordCount",
+        "html.KeyEventHandlerCount",
+        "html.FetchOrXhrCount",
+        "html.EvalLikeCount",
+        "html.ClipboardAccess",
+    }
+)
+
+FEATURES_BY_VERSION: dict[str, frozenset[str]] = {
+    "phishcatch-v1": V1_FEATURES,
+    "phishcatch-v2": V2_FEATURES,
+}
+FEATURE_VERSIONS = tuple(FEATURES_BY_VERSION)
+# Kept for callers that only know v1.
+ALLOWED_FEATURES = V1_FEATURES
+
+
+def safe_features(
+    values: dict[str, float], feature_version: str = "phishcatch-v1"
+) -> dict[str, float]:
+    allowed = FEATURES_BY_VERSION.get(feature_version, frozenset())
     return {
         name: float(value)
         for name, value in values.items()
-        if name in ALLOWED_FEATURES and math.isfinite(value)
+        if name in allowed and math.isfinite(value)
     }
