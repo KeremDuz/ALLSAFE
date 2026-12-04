@@ -98,9 +98,29 @@ Sunucudaki zamanlanmış işler (`keremserver` kullanıcısının crontab'ı):
 */10 * * * * [ -f "$HOME/stacks/.source/allsafe/deploy/server/deploy.sh" ] && DEPLOY_TRIGGER=schedule /usr/bin/bash "$HOME/stacks/.source/allsafe/deploy/server/deploy.sh" >/dev/null 2>&1 # ALLSAFE_AUTO_DEPLOY
 */5 * * * * [ -f "$HOME/stacks/.source/allsafe/deploy/server/monitor.sh" ] && /usr/bin/bash "$HOME/stacks/.source/allsafe/deploy/server/monitor.sh" >/dev/null 2>&1 # ALLSAFE_MONITOR
 30 3 * * 0 [ -f "$HOME/stacks/.source/allsafe/deploy/server/backup.sh" ] && /usr/bin/bash "$HOME/stacks/.source/allsafe/deploy/server/backup.sh" >/dev/null 2>&1 # ALLSAFE_BACKUP
+*/5 * * * * [ -f "$HOME/stacks/.source/allsafe/deploy/server/update-feeds.sh" ] && /usr/bin/bash "$HOME/stacks/.source/allsafe/deploy/server/update-feeds.sh" certpl >/dev/null 2>&1 # ALLSAFE_FEED_CERTPL
+17 * * * * [ -f "$HOME/stacks/.source/allsafe/deploy/server/update-feeds.sh" ] && /usr/bin/bash "$HOME/stacks/.source/allsafe/deploy/server/update-feeds.sh" sgb >/dev/null 2>&1 # ALLSAFE_FEED_SGB
 ```
 
 Bu betikler de son dağıtılan ALLSAFE kopyasından (`~/stacks/.source/allsafe`) çalışır, yani `develop`'a alınan değişiklikleri kendiliğinden kullanır.
+
+## PhishCatch uyarı listeleri ve itibar sağlayıcıları
+
+`update-feeds.sh`, çalışan PhishCatch backend konteynerinde uyarı listelerini yeniler:
+
+- `certpl`: CERT Polska alan adı listesi, beş dakikada bir. Konteynerde `/app/data/phishing-feed.json` olarak tutulur ve 15 dakikadan eskiyse kullanılmaz.
+- `sgb`: T.C. Siber Güvenlik Başkanlığı (eski USOM) listesi, saatte bir. Son 365 günün kayıtları `/app/data/sgb-feed.json` olarak tutulur ve 26 saatten eskiyse kullanılmaz. PhishCatch bu listeyi yalnız `providers.env` içinde `SGB_FEED_PATH=/app/data/sgb-feed.json` varsa okur.
+
+Listelerde yalnız SHA-256 özetleri saklanır; kullanıcı URL'leri sağlayıcılara gönderilmez. Başarısız bir güncelleme önceki dosyayı korur. Süresi dolan liste "kullanılamaz" olarak raporlanır ve hiçbir zaman temiz kanıtı sayılmaz. Bir liste art arda üç kez güncellenemezse `notify.sh` bir bildirim gönderir, düzelince bir bildirim daha gelir. Son çalıştırmalar `~/stacks/.cache/feed-<sağlayıcı>.log` dosyasındadır.
+
+İlk kurulumda yukarıdaki iki crontab satırını ekleyin ve listeleri hemen oluşturun:
+
+```sh
+bash ~/stacks/.source/allsafe/deploy/server/update-feeds.sh certpl
+bash ~/stacks/.source/allsafe/deploy/server/update-feeds.sh sgb
+```
+
+Anahtarlı sağlayıcılar (Google Safe Browsing, VirusTotal, isteğe bağlı Cloudflare URL Scanner) ve anahtarsız Cloudflare güvenlik DNS'i `~/stacks/phishcatch/providers.env` ile açılır. Şablon ve anahtarların nereden alınacağı [`providers.env.example`](providers.env.example) dosyasındadır. Dosyayı `chmod 600` ile koruyun; değişiklikten sonra `DEPLOY_FORCE=1` ile yeniden dağıtın. Google ve VirusTotal, `REPUTATION_FREE_ONLY=0` olmadan anahtar tanımlı olsa bile kapalı kalır.
 
 ## Elle dağıtım ve geri dönüş
 
