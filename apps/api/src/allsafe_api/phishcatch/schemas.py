@@ -66,7 +66,7 @@ class UpstreamAnalysis(BaseModel):
 
 class IntegrationResponse(BaseModel):
     analysis: UpstreamAnalysis
-    feature_version: Literal["phishcatch-v1"]
+    feature_version: Literal["phishcatch-v1", "phishcatch-v2"]
     features: dict[str, float] = Field(max_length=200)
 
 

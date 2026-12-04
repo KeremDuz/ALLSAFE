@@ -506,3 +506,42 @@ def test_training_export_contains_only_approved_features_and_label(
         integrated_client.get(f"{BASE}/training-export", headers=actor.headers()).json()["samples"]
         == []
     )
+
+
+def test_v2_features_are_filtered_by_their_own_allowlist_and_exported_separately(
+    integrated_client: TestClient, upstream: Upstream
+) -> None:
+    actor = login(integrated_client)
+    upstream.result["feature_version"] = "phishcatch-v2"
+    # url.NoHttps is a v1-only column and url.UrlEntropy does not exist in v2.
+    upstream.result["features"] = {
+        "url.BodyLength": 30,
+        "url.BrandInDomainLabel": 1,
+        "html.PasswordInputCount": 1,
+        "url.NoHttps": 1,
+        "url.UrlEntropy": 4.2,
+    }
+    target = scan_id(integrated_client, actor.headers())
+    review(integrated_client, actor.headers(), target, "malicious", "")
+    assert integrated_client.post(
+        f"{BASE}/scans/{target}/training-approval", headers=actor.headers()
+    ).status_code in {200, 204}
+
+    v2 = integrated_client.get(
+        f"{BASE}/training-export",
+        params={"feature_version": "phishcatch-v2"},
+        headers=actor.headers(),
+    ).json()
+    assert v2["feature_version"] == "phishcatch-v2"
+    assert v2["samples"] == [
+        {
+            "label": 1,
+            "features": {
+                "url.BodyLength": 30,
+                "url.BrandInDomainLabel": 1,
+                "html.PasswordInputCount": 1,
+            },
+        }
+    ]
+    v1 = integrated_client.get(f"{BASE}/training-export", headers=actor.headers()).json()
+    assert v1 == {"feature_version": "phishcatch-v1", "samples": []}
