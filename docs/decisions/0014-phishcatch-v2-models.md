@@ -116,3 +116,13 @@ CERT Polska'daki belirsiz sonuçların çoğu gizlenmiş kitlerdir: tarayıcıya
 - **Politika v6 ve Cloudflare URL Scanner (isteğe bağlı):** Karar belirsiz kaldığında sayfa Cloudflare'in tarayıcısında açılır. Cloudflare'in zararlı kararı itibar kanıtıdır; oluşan DOM aynı HTML kurallarıyla incelenir. Cloudflare'in "zararlı değil" demesi temiz kanıtı değildir. Varsayılan görünürlük `Unlisted`'dır ve ücretli plan gerektirir. Herkese açık tarama ve sorgu dizeli URL'ler yalnız açık onayla gönderilir.
 
 Modeller hâlâ yayına alma tabanını sağlamıyor ve `deploy/server/models.lock` değiştirilmedi.
+
+## Politika v7 (4 Aralık 2026)
+
+Bir kullanıcının verdiği 300 güncel phishing adresinde (CERT Polska, SGB, Cloudflare güvenlik DNS'i ve Google Safe Browsing açıkken) politika v6 adreslerin 48'ine zararlı, 251'ine belirsiz, 1'ine temiz dedi. İnceleme üç eksik gösterdi; politika v7 bunları kapatır:
+
+- Barındırma sağlayıcısının sitenin yerine gösterdiği kendi phishing uyarı sayfası (Cloudflare "Suspected Phishing") sağlayıcının kararı sayılır. Askıya alma sayfaları yalnız güçlü bir URL modeli uyarısını destekler.
+- Aldatıcı bir alan adı ve sayfa başlığı aynı markayı iddia ediyorsa bu güçlü taklit kanıtıdır (`roblox.ly` üzerinde "oyuncu - Roblox" gibi).
+- Cloudflare güvenlik DNS filtresi analizi durdurmaz. Sayfa yine indirilmez, ancak yalnız adrese bakan katmanlar çalışır ve filtre onları destekler.
+
+Aynı 300 adreste v7 iki ayrı çalıştırmada 273 zararlı, 26 belirsiz ve 1 temiz sonuç verdi. Daha önceki 300 temiz/Tranco sitesinde 2 site zararlı çıktı; ikisi de şüphelidir (biri Google Safe Browsing listesinde, diğeri Cloudflare'in filtrelediği sayısal bir .xyz alan adı). Bu sayılar tek seferlik ölçümlerdir, genel başarı oranı değildir.
