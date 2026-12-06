@@ -1,0 +1,35 @@
+# Laboratory gateway. Never point a real MX record at this configuration.
+compatibility_level = 3.6
+myhostname = gateway.lab.allsafe.test
+mydomain = lab.allsafe.test
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+maillog_file = /dev/stdout
+
+# No local mailboxes; only the lab domain is relayed, and only to Mailpit.
+mydestination =
+local_recipient_maps =
+relay_domains = lab.allsafe.test
+transport_maps = inline:{lab.allsafe.test=smtp:[172.30.25.30]:1025}
+mynetworks = 127.0.0.0/8
+smtpd_relay_restrictions = reject_unauth_destination
+smtpd_recipient_restrictions = reject_unauth_destination
+message_size_limit = 26214400
+
+# Every message accepted on port 25 goes to the ALLSAFE worker before delivery. The
+# message stays in Postfix's persistent queue until the worker answers 250. Fixed lab
+# addresses (compose.email-lab.yaml), not service names: a stopped container's name does
+# not resolve, and Postfix would treat that as a permanent error and bounce the mail. An
+# unreachable address is a temporary error, so the mail waits in the queue.
+content_filter = allsafe-scan:[172.30.25.20]:10025
+
+# Laboratory safety net: never turn a configuration or lookup error into a bounce that
+# loses a message; keep it in the queue for an operator.
+soft_bounce = yes
+
+# Container networking: resolve service names through Docker, not through MX lookups.
+smtp_host_lookup = native
+smtp_dns_support_level = disabled
+smtp_tls_security_level = none
+smtpd_tls_security_level = none

@@ -51,6 +51,23 @@ class Settings(BaseSettings):
     wazuh_timeout_seconds: int = Field(default=5, ge=1, le=30)
     wazuh_allow_loopback_http: bool = False
     managed_access_config_file: str | None = None
+    # Email security gateway (laboratory). The worker receives mail that Postfix already
+    # queued, stores it, scans it and either reinjects it for delivery or quarantines it.
+    email_store_dir: str = "./data/email-store"
+    email_worker_host: str = "127.0.0.1"
+    email_worker_port: int = Field(default=10025, ge=1, le=65535)
+    email_reinject_host: str = "127.0.0.1"
+    email_reinject_port: int = Field(default=10026, ge=1, le=65535)
+    email_max_message_bytes: int = Field(default=25 * 1024 * 1024, ge=64 * 1024, le=50 * 1024**2)
+    email_rspamd_url: str | None = None
+    email_clamd_host: str | None = None
+    email_clamd_port: int = Field(default=3310, ge=1, le=65535)
+    email_engine_timeout_seconds: int = Field(default=30, ge=1, le=120)
+    email_max_urls: int = Field(default=10, ge=0, le=50)
+    email_quarantine_unknown_urls: bool = Field(
+        default=True,
+        description="A link PhishCatch cannot decide keeps the message in quarantine for review.",
+    )
     wazuh_alert_index: str = Field(
         default="wazuh-alerts-*", pattern=r"^wazuh-alerts-[a-zA-Z0-9.*_-]+$"
     )

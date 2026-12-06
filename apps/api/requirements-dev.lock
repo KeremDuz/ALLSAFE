@@ -4,6 +4,8 @@
 #
 #    pip-compile --extra=dev --output-file=apps/api/requirements-dev.lock --strip-extras apps/api/pyproject.toml
 #
+aiosmtpd==1.4.6
+    # via allsafe-api (apps/api/pyproject.toml)
 alembic==1.20.0
     # via allsafe-api (apps/api/pyproject.toml)
 annotated-doc==0.0.5
@@ -21,6 +23,10 @@ argon2-cffi-bindings==26.1.0
     # via argon2-cffi
 asyncssh==2.24.1
     # via allsafe-api (apps/api/pyproject.toml)
+atpublic==9.0.0
+    # via aiosmtpd
+attrs==26.1.0
+    # via aiosmtpd
 authlib==1.9.0
     # via allsafe-api (apps/api/pyproject.toml)
 certifi==2026.7.22

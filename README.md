@@ -166,7 +166,7 @@ Görünür durum bildirimi ve durdurma düğmesi korunur. Bu mod Session 0, kili
 
 ## Proje belgeleri
 
-[Proje anlatımı ve demo rehberi](docs/project-overview.md) · [Mimari](docs/architecture.md) · [Yol haritası](docs/roadmap.md) · [Kimlik ve yetkiler](docs/identity.md) · [Web paneli](docs/web-panel.md) · [Windows ajanı](docs/windows-agent.md) · [Uzaktan masaüstü](docs/remote-desktop.md) · [Yönetici terminali ve gözetimsiz erişim](docs/managed-access.md) · [PhishCatch bağlantısı](docs/phishcatch.md) · [Wazuh bağlantısı](docs/wazuh.md) · [Ekip yönetimi](docs/teams.md) · [Planlanan IoT güvenliği](docs/iot.md) · [Laboratuvar kabulü](docs/lab-acceptance.md) · [Planlanan e-posta geçidi](docs/email-gateway-plan.md) · [Git düzeni](docs/git-workflow.md) · [Başlangıç kararı](docs/decisions/0001-architecture.md)
+[Proje anlatımı ve demo rehberi](docs/project-overview.md) · [Mimari](docs/architecture.md) · [Yol haritası](docs/roadmap.md) · [Kimlik ve yetkiler](docs/identity.md) · [Web paneli](docs/web-panel.md) · [Windows ajanı](docs/windows-agent.md) · [Uzaktan masaüstü](docs/remote-desktop.md) · [Yönetici terminali ve gözetimsiz erişim](docs/managed-access.md) · [PhishCatch bağlantısı](docs/phishcatch.md) · [Wazuh bağlantısı](docs/wazuh.md) · [Ekip yönetimi](docs/teams.md) · [Planlanan IoT güvenliği](docs/iot.md) · [Laboratuvar kabulü](docs/lab-acceptance.md) · [E-posta güvenlik geçidi laboratuvarı](docs/email-gateway-lab.md) · [Git düzeni](docs/git-workflow.md) · [Başlangıç kararı](docs/decisions/0001-architecture.md)
 
 ## PhishCatch
 

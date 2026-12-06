@@ -1,0 +1,96 @@
+# Email gateway laboratory (isolated). Use together with compose.yaml:
+#   docker compose -f compose.yaml -f compose.email-lab.yaml up --build
+# Mail enters only on 127.0.0.1:2525 and is delivered only to Mailpit (127.0.0.1:8025).
+# No real domain, MX record or mailbox is involved. See docs/email-gateway-lab.md.
+x-email-settings: &email-settings
+  ALLSAFE_EMAIL_STORE_DIR: /app/data/email-store
+  ALLSAFE_EMAIL_WORKER_HOST: 0.0.0.0
+  ALLSAFE_EMAIL_WORKER_PORT: "10025"
+  ALLSAFE_EMAIL_REINJECT_HOST: 172.30.25.10
+  ALLSAFE_EMAIL_REINJECT_PORT: "10026"
+  ALLSAFE_EMAIL_RSPAMD_URL: http://rspamd:11333
+  ALLSAFE_EMAIL_CLAMD_HOST: clamav
+  ALLSAFE_EMAIL_CLAMD_PORT: "3310"
+  ALLSAFE_EMAIL_QUARANTINE_UNKNOWN_URLS: ${ALLSAFE_EMAIL_QUARANTINE_UNKNOWN_URLS:-true}
+
+services:
+  api:
+    environment:
+      <<: *email-settings
+
+  email-worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: [python, -m, allsafe_api.email_security.worker]
+    environment:
+      <<: *email-settings
+      ALLSAFE_ENVIRONMENT: development
+      ALLSAFE_DATABASE_URL: sqlite:////app/data/allsafe.db
+      ALLSAFE_INITIALIZE_SCHEMA: "false"
+      ALLSAFE_PHISHCATCH_URL: ${ALLSAFE_PHISHCATCH_URL:-}
+      ALLSAFE_PHISHCATCH_INTEGRATION_KEY: ${ALLSAFE_PHISHCATCH_INTEGRATION_KEY:-}
+      ALLSAFE_PHISHCATCH_ALLOW_LOOPBACK_HTTP: ${ALLSAFE_PHISHCATCH_ALLOW_LOOPBACK_HTTP:-false}
+      ALLSAFE_PHISHCATCH_TIMEOUT_SECONDS: ${ALLSAFE_PHISHCATCH_TIMEOUT_SECONDS:-60}
+    volumes:
+      - api-data:/app/data
+    networks:
+      default: {}
+      email-lab:
+        ipv4_address: 172.30.25.20
+    depends_on:
+      api: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  postfix:
+    build: deploy/email-lab/postfix
+    ports:
+      - "127.0.0.1:2525:25"
+    volumes:
+      - postfix-queue:/var/spool/postfix
+    networks:
+      email-lab:
+        ipv4_address: 172.30.25.10
+    depends_on: [email-worker, mailpit]
+    restart: unless-stopped
+
+  rspamd:
+    image: rspamd/rspamd:4.3
+    volumes:
+      - ./deploy/email-lab/rspamd/local.d:/etc/rspamd/local.d:ro
+    networks: [email-lab]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  clamav:
+    # First start downloads the signature database (several hundred MB) before clamd listens.
+    image: clamav/clamav:1.5.5-debian13-slim
+    volumes:
+      - clamav-db:/var/lib/clamav
+    networks: [email-lab]
+    mem_limit: 2g
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      email-lab:
+        ipv4_address: 172.30.25.30
+    restart: unless-stopped
+
+networks:
+  email-lab:
+    ipam:
+      config:
+        - subnet: 172.30.25.0/24
+
+volumes:
+  postfix-queue:
+  clamav-db:
