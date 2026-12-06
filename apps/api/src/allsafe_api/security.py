@@ -42,6 +42,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             "wazuh:read",
             "wazuh:manage",
             "teams:manage",
+            "email:read",
+            "email:release",
         }
     ),
     "analyst": frozenset(
@@ -54,6 +56,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             "scans:read",
             "scans:review",
             "wazuh:read",
+            "email:read",
         }
     ),
     "employee": frozenset({"scans:submit", "scans:own:read"}),

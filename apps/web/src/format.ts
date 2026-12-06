@@ -21,6 +21,12 @@ export function initials(name: string): string {
 }
 
 export const auditLabels: Record<string, string> = {
+  'email.scanned': 'E-posta tarandı',
+  'email.release_authorized': 'Karantinadaki posta için teslim onayı verildi',
+  'email.delivered': 'E-posta teslim edildi',
+  'email.delivery_queued': 'E-posta teslimi yeniden denenecek',
+  'email.delivery_failed': 'E-posta teslim edilemedi',
+  'email.delivery_uncertain': 'E-posta teslimi belirsiz',
   'auth.login': 'Oturum açıldı',
   'auth.logout': 'Oturum kapatıldı',
   'enrollment_token.issued': 'Cihaz kayıt kodu oluşturuldu',

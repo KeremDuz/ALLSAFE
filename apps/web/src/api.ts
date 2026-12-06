@@ -34,6 +34,10 @@ const errorMessages: Record<string, string> = {
   'Mapping not found': 'Cihaz eşleştirmesi bulunamadı. Listeyi yenileyin.',
   'User not found': 'Kullanıcı bulunamadı. Listeyi yenileyin.',
   'Forbidden': 'Bu işlem için yetkiniz bulunmuyor.',
+  'Content changed since it was reviewed': 'Posta içeriği incelediğiniz sürümle aynı değil. Ayrıntıyı yeniden açın.',
+  'Recipient is not in quarantine': 'Bu alıcı artık karantinada değil. Listeyi yenileyin.',
+  'Recipient not found': 'Alıcı kaydı bulunamadı. Listeyi yenileyin.',
+  'Message not found': 'Posta kaydı bulunamadı. Listeyi yenileyin.',
   'Passwords are managed by the identity provider': 'Parolalar kurumsal kimlik sağlayıcısı tarafından yönetiliyor.',
 };
 

@@ -1,6 +1,6 @@
 # E-posta güvenlik geçidi planı
 
-**Durum: Planlandı; henüz uygulanmadı.** Bu belge sonraki geliştirme için alınan kapsam kararını kaydeder. ALLSAFE şu anda SMTP geçidi kurmaz, gelen postaları teslim öncesi durdurmaz ve PDF/ZIP/MP4 eklerini zararlı dosya taramasından geçirmez. Buradaki akışın kabul testi yapılmadı; gerçek DNS/MX, posta sağlayıcısı veya çalışan posta kutusunda değişiklik yapılmadı.
+**Durum: Laboratuvar uygulaması yazıldı ve 6 Aralık 2026'da Docker ortamında uçtan uca denendi.** Uygulama, çalıştırma adımları ve kabul listesi: [e-posta güvenlik geçidi laboratuvarı](email-gateway-lab.md); karar kaydı: [ADR 0015](decisions/0015-email-gateway.md). Gerçek DNS/MX, posta sağlayıcısı veya çalışan posta kutusunda değişiklik yapılmadı. Bu belge kapsam ve güven sınırı kararlarını kaydeder.
 
 ## Hedef davranış
 
