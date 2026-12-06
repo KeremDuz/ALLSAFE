@@ -61,7 +61,7 @@ export interface Module {
   capabilities: string[];
   description: string;
 }
-export type Page = 'overview' | 'devices' | 'users' | 'audit' | 'modules' | 'phishcatch' | 'wazuh' | 'teams' | 'iot';
+export type Page = 'overview' | 'devices' | 'users' | 'audit' | 'modules' | 'phishcatch' | 'wazuh' | 'email' | 'teams' | 'iot';
 export type VerifiedLabel = 'clean' | 'malicious' | 'uncertain';
 export interface ScanAnalysis {
   final_verdict: 'clean' | 'malicious' | 'unknown';
@@ -105,4 +105,35 @@ export interface WazuhAlert {
 }
 export interface WazuhMapping {
   id: string; device_id: string; agent_id: string; server_scope: string; created_at: string;
+}
+export type EmailVerdict = 'clean' | 'suspicious' | 'malicious' | 'incomplete';
+export type RecipientState = 'pending' | 'quarantined' | 'release_authorized' | 'delivery_queued' | 'sending' | 'delivered' | 'delivery_failed' | 'delivery_uncertain';
+export interface EmailFinding { code: string; severity: 'malicious' | 'suspicious' | 'incomplete' | 'info'; source: string; detail: string }
+export interface EmailAttachment { filename: string; declared_type: string; detected_type: string; size: number; sha256: string }
+export interface EmailUrlResult { url: string; verdict: 'clean' | 'malicious' | 'unknown' | 'error'; risk_score?: number | null; error?: string }
+export interface EmailAnalysis {
+  findings?: EmailFinding[]; urls?: string[]; attachments?: EmailAttachment[];
+  engines?: {
+    rspamd?: { action?: string; score?: number; authentication?: string[]; top_symbols?: string[] };
+    clamav?: { result?: string; signature?: string };
+    phishcatch?: { urls?: EmailUrlResult[] };
+  };
+}
+export interface EmailRecipient {
+  id: string; address: string; state: RecipientState; released_by: string | null; release_reason: string | null;
+  released_at: string | null; delivery_attempts: number; delivery_error: string | null; delivered_at: string | null;
+}
+export interface EmailSummary {
+  id: string; received_at: string; envelope_from: string; header_from: string; subject: string; size_bytes: number;
+  state: 'received' | 'scanning' | 'scanned' | 'failed'; verdict: EmailVerdict | null;
+  recipient_states: Partial<Record<RecipientState, number>>; finding_codes: string[];
+}
+export interface EmailDetail extends EmailSummary {
+  content_sha256: string; message_id_header: string; client_address: string; client_helo: string;
+  policy_version: string | null; scanned_at: string | null; scan_attempts: number; last_error: string | null;
+  analysis: EmailAnalysis; recipients: EmailRecipient[];
+}
+export interface EmailGatewayStatus {
+  messages: Record<string, number>; recipients: Partial<Record<RecipientState, number>>;
+  engines_configured: { rspamd: boolean; clamav: boolean; phishcatch: boolean };
 }

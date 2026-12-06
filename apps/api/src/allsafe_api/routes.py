@@ -136,6 +136,21 @@ def list_modules(_: ModuleReader, request: Request) -> list[ModuleResponse]:
             ),
         ),
         ModuleResponse(
+            id="email",
+            name="Email Security",
+            status=(
+                "available"
+                if request.app.state.settings.email_rspamd_url
+                and request.app.state.settings.email_clamd_host
+                else "unavailable"
+            ),
+            capabilities=["laboratory-gateway", "recipient-quarantine", "reviewed-release"],
+            description=(
+                "Laboratory gateway: Postfix hands mail to the ALLSAFE worker, which scans it "
+                "(Rspamd, ClamAV, PhishCatch links, static attachment rules) before delivery."
+            ),
+        ),
+        ModuleResponse(
             id="endpoint-management",
             name="Endpoint Management",
             status="available",

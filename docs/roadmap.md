@@ -32,9 +32,9 @@ M3 Windows ajanının kodu ve paketi hazırdır. Gerçek yerel API ile kayıt, f
 | --- | --- | --- |
 | [Ekip yönetimi](teams.md) | İlk sürüm uygulandı | Ekip ve üyelik, ekip rolleri, ekip işleri, yönetici özeti ve kayıtlı ekip panosu |
 | [IoT güvenliği](iot.md) | Planlandı; panelde tasarım sayfası var, işlev yok | Benzetilmiş aktüatör ve ağ kamerası, komut karantinası, süreç farkındalıklı tespit, K1–K5 karşılaştırması |
-| [E-posta güvenlik geçidi](email-gateway-plan.md) | Planlandı; henüz uygulanmadı | İzole SMTP kuyruğu → analiz → otomatik uygun teslim veya alıcı bazlı karantina → yönetici onayı → Mailpit test kutusu |
+| [E-posta güvenlik geçidi](email-gateway-lab.md) | Laboratuvar uygulaması yazıldı ve Docker laboratuvarında denendi | Postfix kuyruğu → ALLSAFE tarama servisi (Rspamd, ClamAV, PhishCatch linkleri, ek kuralları) → otomatik temiz teslim veya alıcı bazlı karantina → gerekçeli yönetici onayı → Mailpit test kutusu |
 
-E-posta güvenlik geçidi daha sonra yapılmak üzere kaydedildi. Postfix/Rspamd/ClamAV ile mevcut PhishCatch URL incelemesinin birlikte kullanılması, ALLSAFE'te karantina ve kontrollü teslim onayı planlanır. Gerçek DNS/MX veya posta sağlayıcısı değişikliği yapılmadı; dosya zararlı analizi ve mail gateway mevcut yetenek olarak sunulmaz. [Kapsam, güven sınırları ve ilk test akışı](email-gateway-plan.md).
+E-posta güvenlik geçidinin ilk laboratuvar uygulaması yazıldı: Postfix/Rspamd/ClamAV ile PhishCatch link incelemesi birlikte kullanılır; ALLSAFE alıcı bazında karantina ve gerekçeli teslim onayı sağlar. Kod otomatik testlerle ve Docker laboratuvarında uçtan uca doğrulandı. Gerçek DNS/MX veya posta sağlayıcısı değişikliği yapılmadı. [Laboratuvar ve kabul listesi](email-gateway-lab.md), [kapsam ve güven sınırları](email-gateway-plan.md).
 
 Kullanıcı talebiyle görünür uzaktan masaüstü prototipi ayrı modül olarak eklendi: varsayılan bağlantı başına yerel onay ve yönetici tarafından açıkça başlatılan gözetimsiz seçenek bulunur. Standart OpenSSH panel terminali ve yerel RDP profili, önceden hazırlanmış Windows hesabıyla ayrı yönetim erişimi sağlar. [Görünür destek kabulü](remote-desktop.md) ve [SSH/RDP hedef kabulü](managed-access.md), M3 servis/reboot kabulünden bağımsız olarak hedef Windows laboratuvarında doğrulanmalıdır. Bu ekleme M6 olay yönetiminin tamamlandığı anlamına gelmez.
 

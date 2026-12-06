@@ -1,0 +1,22 @@
+.email-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.email-stats .card { padding: 16px 18px; }
+.email-stats span { color: var(--muted); font-size: 11px; }
+.email-stats strong { display: block; margin-top: 6px; font-size: 22px; font-weight: 600; }
+.email-stats .engine-list { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; font-weight: 500; }
+.email-stats .engine-list span { font-size: 12px; }
+.email-table td span { overflow-wrap: anywhere; }
+.email-detail h3 { margin: 22px 0 8px; font-size: 13px; }
+.email-detail .hash, .email-detail .url-text { font-size: 11px; overflow-wrap: anywhere; word-break: break-all; }
+.finding-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.finding-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; }
+.finding-list small { flex-basis: 100%; color: var(--muted); overflow-wrap: anywhere; }
+.severity-malicious { background: #fdecec; color: #a12727; }
+.severity-suspicious, .severity-incomplete { background: #fff6e5; color: #8a5a00; }
+.severity-info { background: #eef6f3; color: var(--green-dark); }
+.release-form { margin-top: 18px; padding: 16px 18px; }
+.release-form h3 { display: flex; align-items: center; gap: 7px; margin-top: 0; }
+.release-form label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 600; }
+.release-form textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius); font: inherit; resize: vertical; }
+@media (max-width: 760px) {
+  .email-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -16,6 +16,7 @@ from allsafe_api.database import (
     make_session_factory,
     prepare_database_directory,
 )
+from allsafe_api.email_security.routes import router as email_security_router
 from allsafe_api.identity import initialize_identity
 from allsafe_api.identity import router as identity_router
 from allsafe_api.managed_access.routes import router as managed_access_router
@@ -107,6 +108,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(desktop_router)
     application.include_router(managed_access_router)
     application.include_router(teams_router)
+    application.include_router(email_security_router)
     return application
 
 
