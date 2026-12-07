@@ -12,7 +12,9 @@ function Invoke-Check {
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        & $python @Arguments 2>&1 | ForEach-Object { "$_" }
+        & $python @Arguments 2>&1 | ForEach-Object {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) { "$($_.TargetObject)" } else { "$_" }
+        }
         $code = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previous
