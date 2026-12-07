@@ -10,7 +10,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "deploy/server/update-feeds.sh"
-BASH = shutil.which("bash")
+
+
+def usable_bash() -> str | None:
+    """A bash that can run this script by path (on Windows, Git Bash rather than WSL)."""
+    candidate = shutil.which("bash")
+    if candidate is None:
+        return None
+    try:
+        probe = subprocess.run(
+            [candidate, SCRIPT.as_posix(), "unknown-provider"],
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return candidate if probe.returncode == 2 else None
+
+
+BASH = usable_bash()
 
 FAKE_DOCKER = """#!/usr/bin/env bash
 if [[ $1 == ps ]]; then
@@ -30,7 +49,7 @@ printf '%s\\n' "$*" >> "$FAKE_DIR/notify.log"
 """
 
 
-@unittest.skipUnless(BASH, "bash is required")
+@unittest.skipUnless(BASH, "a bash that can run the script by path is required")
 class UpdateFeedsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()

@@ -78,6 +78,80 @@ sudo systemctl daemon-reload && sudo systemctl enable --now wazuh-agent
 
 Kurulumdan birkaç dakika sonra ajan ALLSAFE panelindeki **Wazuh** sayfasında ve Wazuh Dashboard'da görünür. Ajanı ALLSAFE cihazıyla eşleştirmek için aşağıdaki kurallar geçerlidir. Bir ajanı kaldırmak için cihazda ajan kaldırılır, yöneticide `docker exec wazuh-wazuh.manager-1 /var/ossec/bin/manage_agents -r <ID>` çalıştırılır.
 
+## Merkezi agent ayarları: Defender olayları ve VirusTotal
+
+Bu adımlar sunucuda, Wazuh yöneticisinde bir kez uygulanır. Agent'lar ayarı yöneticiden kendileri alır; bilgisayarlarda ayrıca işlem gerekmez. **Henüz uygulanmadı.**
+
+**1. Defender olaylarını ve İndirilenler klasörünü toplamak.** Windows agent'ı varsayılan olarak yalnız Application, Security ve System kanallarını okur. Microsoft Defender tespitlerinin (olay 1116/1117) Wazuh'a ulaşması için Defender kanalı eklenir. Ayrıca kullanıcıların İndirilenler klasörü dosya bütünlüğü izlemesine (FIM) alınır. Yöneticide varsayılan grubun ortak ayar dosyası düzenlenir:
+
+```sh
+docker exec -it wazuh-wazuh.manager-1 vi /var/ossec/etc/shared/default/agent.conf
+```
+
+```xml
+<agent_config os="Windows">
+  <localfile>
+    <location>Microsoft-Windows-Windows Defender/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <syscheck>
+    <directories realtime="yes" check_all="yes">C:\Users\*\Downloads</directories>
+  </syscheck>
+</agent_config>
+```
+
+Dosya kaydedilince yöneticide doğrulayın:
+
+```sh
+docker exec wazuh-wazuh.manager-1 /var/ossec/bin/verify-agent-conf
+```
+
+Agent'lar yeni ayarı birkaç dakika içinde alır. Yeni ayar yalnız agent yeniden başladıktan sonra tam etkinleşebilir.
+
+**2. VirusTotal entegrasyonu (isteğe bağlı).** İzlenen klasörde yeni veya değişen her dosyanın **yalnız SHA-256 özeti** VirusTotal'e sorulur; dosyanın kendisi gönderilmez. VirusTotal dosyayı daha önce görmemişse sonuç "bilinmiyor" olur. Bu bir temiz kanıtı değildir.
+
+Yöneticinin ana yapılandırmasına şu blok eklenir. Wazuh-docker kurulumunda bu dosya genellikle `~/stacks/wazuh/config/wazuh_cluster/wazuh_manager.conf` olarak konteynere bağlanır; değiştirmeden önce yedek alın:
+
+```xml
+<integration>
+  <name>virustotal</name>
+  <api_key>VIRUSTOTAL_ANAHTARI</api_key>
+  <group>syscheck</group>
+  <alert_format>json</alert_format>
+</integration>
+```
+
+Ardından yöneticiyi yeniden başlatın:
+
+```sh
+cd ~/stacks/wazuh && docker compose restart wazuh.manager
+```
+
+Dikkat edilecekler:
+
+- **Kota:** Ücretsiz VirusTotal anahtarı dakikada 4, günde 500 sorguyla sınırlıdır. Wazuh her dosya olayında bir sorgu yapar; bu yüzden yalnız İndirilenler gibi dar klasörler izlenmelidir, `C:\` gibi geniş klasörler değil.
+- **Ayrı anahtar:** PhishCatch da aynı anahtarı kullanırsa kota paylaşılır. Wazuh için ayrı bir VirusTotal hesabı ve anahtarı önerilir.
+- **Anahtarın yeri:** Anahtar yalnız sunucudaki yapılandırmada durur; Git'e girmez.
+- **Alarm türü:** VirusTotal'in zararlı bulduğu dosyalar Wazuh'ta `virustotal` grubundan alarm olarak, ALLSAFE panelinde de o cihazın alarmları arasında görünür.
+
+## Test olayları
+
+Agent kurulduktan sonra laboratuvar bilgisayarında, yönetici olarak açılmış PowerShell'de zararsız test olayları üretilir:
+
+```powershell
+.\scripts\wazuh-test-events.ps1
+```
+
+Betik her adımdan önce onay ister. Ürettiği olaylar ve beklenen Wazuh alarmları:
+
+| Test | Windows olayı | Beklenen Wazuh alarm grubu |
+| --- | --- | --- |
+| `FailedLogon`: var olmayan rastgele bir hesapla 6 başarısız ağ girişi | Security 4625 | `authentication_failed`; kısa sürede çok sayıda deneme ayrıca "çoklu giriş hatası" alarmı üretir |
+| `LocalUser`: devre dışı geçici bir yerel hesap oluşturulup hemen silinir | Security 4720, 4726 | `adduser`, `account_changed` |
+| `Eicar`: EICAR antivirüs test dosyası `%TEMP%` altına yazılır; Defender siler | Defender 1116/1117 | `windows_defender` (yukarıdaki Defender kanalı ayarı gerekir) |
+
+Alarmlar genellikle bir dakika içinde ALLSAFE panelinin **Wazuh** sayfasında (cihaza göre süzülmüş hâlde) ve Wazuh Dashboard'da görünür. Gerçek parola, gerçek hesap veya gerçek zararlı yazılım kullanılmaz.
+
 ## Cihaz eşleştirmesi
 
 Wazuh `agent_id` sayısal metin olarak korunur; örneğin `001`, `1` değerine dönüştürülmez. ALLSAFE UUID ile Wazuh ID'si IP veya hostname üzerinden otomatik eşleştirilmez. Yönetici hedefi doğrular; API Wazuh'ta o ID'yi özel sorguyla kontrol eder, mevcut ALLSAFE cihazını bulur ve iki tarafta da tek eşleştirme olmasını sağlar. Wazuh manager `000` bir endpoint olarak bağlanamaz. Aynı çiftin tekrar gönderilmesi aynı eşleştirmeyi döndürür; çapraz eşleştirme 409 olur. Doğrulama kaynağı erişilemiyorsa kayıt yapılmaz.
@@ -86,11 +160,11 @@ Eşleştirme Server origin'inin özetine bağlıdır; Server adresi değiştiril
 
 ## Laboratuvar kabulü
 
-1. Test Wazuh Server ve Indexer kurulumu hazırlayın; sürüm ve sertifika zincirini kaydedin.
-2. Ayrı okuma hesaplarını ve CA dosyalarını yapılandırın; ALLSAFE API'yi yeniden başlatın.
+1. Wazuh Server, Indexer ve Dashboard (4.14.10) proje sunucusunda kurulu; sürüm ve sertifika zinciri [sunucu notlarında](../deploy/server/README.md).
+2. Ayrı salt okunur `allsafe-reader` hesapları ve sertifikalar sunucudaki ALLSAFE yığınında yapılandırılmış durumda.
 3. Panelde iki kaynağın durumu ve kontrol zamanını doğrulayın.
 4. Windows test bilgisayarına hem ALLSAFE hem Wazuh agent kurun; gerçek hedefi eşleştirin.
-5. Güvenli bir laboratuvar olayı üretin; alarm zamanı, kuralı ve ALLSAFE cihaz ilişkisinin doğru olduğunu kontrol edin.
+5. `scripts/wazuh-test-events.ps1` ile güvenli laboratuvar olayları üretin; alarm zamanı, kuralı ve ALLSAFE cihaz ilişkisinin doğru olduğunu kontrol edin.
 6. Indexer ve Server bağlantısını ayrı ayrı kesin; bilinmeyen/eksik görünümünü, yetkisiz erişimi ve eşleştirme çakışmasını deneyin.
 
 Otomatik testler upstream sözleşmelerini taklit ederek bu sınırları denetler. Bunlar gerçek Wazuh kurulumundaki hesap yetkisi, TLS, sürüm uyumluluğu ve alarm akışının kabul testi yerine geçmez.
